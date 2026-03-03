@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seismic Privacy Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{
+background:linear-gradient(135deg,#e6f4ff,#f0fbff);
+color:#0a2540;
+transition:0.3s;
+}
+.dark{
+background:#0a2540;
+color:white;
+}
+
+/* HERO */
+.hero{
+text-align:center;
+padding:80px 20px 40px;
+max-width:1000px;
+margin:auto;
+}
+.hero h1{
+font-size:clamp(32px,6vw,64px);
+font-weight:800;
+line-height:1.1;
+}
+.hero p{
+margin-top:20px;
+font-size:18px;
+opacity:0.8;
+}
+
+/* Animated Glacier Box */
+.glacier-box{
+margin:50px auto;
+width:90%;
+max-width:900px;
+padding:60px 20px;
+border-radius:30px;
+color:white;
+text-align:center;
+background:linear-gradient(-45deg,#00c6ff,#0072ff,#5f9cff,#00c6ff);
+background-size:400% 400%;
+animation:flow 10s ease infinite;
+}
+@keyframes flow{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+/* Simulator */
+.simulator{
+max-width:900px;
+margin:60px auto;
+padding:40px 20px;
+background:white;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,0.08);
+}
+.dark .simulator{
+background:#132f4c;
+}
+
+select,button,input{
+padding:12px 15px;
+margin:10px 5px 10px 0;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:14px;
+}
+
+button{
+background:#0072ff;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.result{
+margin-top:20px;
+padding:20px;
+background:#f2f9ff;
+border-radius:15px;
+}
+.dark .result{
+background:#0d3b66;
+}
+
+/* Leaderboard */
+.leaderboard{
+margin-top:30px;
+}
+.leaderboard ul{
+list-style:none;
+margin-top:10px;
+}
+.leaderboard li{
+padding:8px 0;
+border-bottom:1px solid #ddd;
+}
+
+/* Footer */
+footer{
+margin-top:80px;
+padding:30px;
+text-align:center;
+background:#0072ff;
+color:white;
+}
+
+.toggle{
+position:fixed;
+top:20px;
+right:20px;
+cursor:pointer;
+background:#0072ff;
+color:white;
+padding:8px 12px;
+border-radius:20px;
+font-size:12px;
+}
+
+@media(max-width:600px){
+.simulator{padding:25px 15px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="toggle" onclick="toggleMode()">Toggle Mode</div>
+
+<section class="hero">
+<h1>
+A privacy enabled<br>
+blockchain for fintechs
+</h1>
+<p>
+Seismic works with leading fintechs to launch products their users trust.
+</p>
+</section>
+
+<section class="glacier-box">
+<h2>Fintech Use Cases</h2>
+<p>
+Brokerage • Auto Loans • Savings • BNPL • Working Capital • Expense Splitting • Student Loans
+</p>
+</section>
+
+<section class="simulator">
+<h2>Seismic Live Privacy Challenge</h2>
+
+<input type="text" id="username" placeholder="Enter your name">
+
+<br>
+
+<select id="appType">
+<option value="Payments">Payments</option>
+<option value="Lending">Lending</option>
+<option value="KYC">KYC</option>
+<option value="Trading">Trading</option>
+</select>
+
+<select id="privacyMode">
+<option value="Private">Private</option>
+<option value="Public">Public</option>
+<option value="Hybrid">Hybrid</option>
+</select>
+
+<br>
+
+<button onclick="startGame()">Start</button>
+<button onclick="simulate()">Run Simulation</button>
+<button onclick="shareX()">Share on X</button>
+
+<div id="timer">Time: 0</div>
+
+<div class="result" id="output">
+Select options and run the simulation.
+</div>
+
+<div class="leaderboard">
+<h3>Leaderboard</h3>
+<ul id="board"></ul>
+</div>
+
+</section>
+
+<footer>
+Built by <strong>Mobin</strong><br>
+X: <a href="https://x.com/@CryptoMobin11" target="_blank" style="color:white">@CryptoMobin11</a>
+</footer>
+
+<script>
+let score = 0;
+let time = 0;
+let timerInterval;
+
+function toggleMode(){
+document.body.classList.toggle("dark");
+}
+
+function startGame(){
+score = 0;
+time = 0;
+clearInterval(timerInterval);
+timerInterval = setInterval(()=>{
+time++;
+document.getElementById("timer").innerText = "Time: " + time + "s";
+},1000);
+}
+
+function simulate(){
+let app = document.getElementById("appType").value;
+let mode = document.getElementById("privacyMode").value;
+let output = document.getElementById("output");
+
+let seismicMessage="";
+if(mode==="Private"){
+seismicMessage="Sensitive financial data remains encrypted while compliance logic executes securely.";
+score+=10;
+}
+else if(mode==="Hybrid"){
+seismicMessage="Core transaction is public, but user identity and balances remain private.";
+score+=7;
+}
+else{
+seismicMessage="All transaction data is publicly visible, similar to Ethereum transparency.";
+score+=3;
+}
+
+output.innerHTML=`
+<strong>Application:</strong> ${app}<br><br>
+<strong>Seismic Behavior:</strong><br>${seismicMessage}<br><br>
+<strong>Your Score:</strong> ${score}
+`;
+
+updateBoard();
+}
+
+function updateBoard(){
+let name=document.getElementById("username").value || "Anonymous";
+let board=document.getElementById("board");
+let li=document.createElement("li");
+li.innerText=`${name} — ${score} pts`;
+board.appendChild(li);
+}
+
+function shareX(){
+let text=encodeURIComponent("Exploring privacy fintech infrastructure with a live Seismic simulator. Building at the edge of confidential finance.");
+window.open(`https://twitter.com/intent/tweet?text=${text}`,'_blank');
+}
+</script>
+
+</body>
+</html>
